@@ -42,8 +42,8 @@ export default function HomePage() {
       <section aria-labelledby="portal-heading" style={{ padding: "24px 18px 28px", background: "linear-gradient(135deg,#102b4e,#1b3d68)", borderBottom: "5px solid #c9a34a" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           <p style={{ margin: "0 0 6px", color: "#f5d58a", fontWeight: 800, letterSpacing: 2, textAlign: "center", fontSize: 13 }}>ROYAL JUNIOR SCHOOL KIMILILI</p>
-          <h1 id="portal-heading" style={{ margin: "0 0 8px", color: "#fff", textAlign: "center", fontSize: "clamp(25px,4vw,36px)", fontWeight: 900 }}>School Portal – Choose Your Login</h1>
-          <p style={{ margin: "0 0 20px", color: "#e8eef7", textAlign: "center", fontSize: 15 }}>Secure access for administrators, staff, teachers and parents</p>
+          <h1 id="portal-heading" style={{ margin: "0 0 8px", color: "#fff", textAlign: "center", fontSize: "clamp(25px,4vw,36px)", fontWeight: 900 }}>The Royal Junior School Kimilili</h1>
+          <p style={{ margin: "0 0 20px", color: "#e8eef7", textAlign: "center", fontSize: 15 }}>Official school website · School portal login for administrators, staff, teachers and parents</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: 14 }}>
             {loginCards.map((card) => (
               <a key={card.title} href={portalUrl} style={{ display: "flex", alignItems: "center", gap: 14, minHeight: 100, padding: "18px 20px", borderRadius: 16, background: "#fff", color: "#14294a", border: "2px solid #e8ac2a", boxShadow: "0 5px 16px rgba(0,0,0,.18)", textDecoration: "none" }}>
