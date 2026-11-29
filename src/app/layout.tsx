@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://royaljuniorskimilili.co.ke"),
+  metadataBase: new URL("https://royaljuniorschoolkimilili.co.ke"),
   title: "The Royal Junior School Kimilili | Official Website",
   description:
     "Welcome to The Royal Junior School Kimilili. Discover our CBC curriculum, holistic education, admissions, school programmes, news and events in Kimilili, Kenya.",
   alternates: {
-    canonical: "https://royaljuniorskimilili.co.ke/",
+    canonical: "https://royaljuniorschoolkimilili.co.ke/",
   },
   openGraph: {
     type: "website",
-    url: "https://royaljuniorskimilili.co.ke/",
+    url: "https://royaljuniorschoolkimilili.co.ke/",
     siteName: "The Royal Junior School Kimilili",
     title: "The Royal Junior School Kimilili | Official Website",
     description:
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               "@type": "WebSite",
               name: "The Royal Junior School Kimilili",
               alternateName: "Royal Junior School Kimilili",
-              url: "https://royaljuniorskimilili.co.ke/",
+              url: "https://royaljuniorschoolkimilili.co.ke/",
             }),
           }}
         />
