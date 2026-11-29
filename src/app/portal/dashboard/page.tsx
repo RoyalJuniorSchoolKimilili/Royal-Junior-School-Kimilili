@@ -505,7 +505,7 @@ export default function ProtectedDashboardPage(){
   <button className="auth-button no-print" onClick={async()=>{await supabase.auth.signOut();router.replace("/portal/")}}>Sign out</button>
  </section></main>;
 }
-function DirectorApproval(){return <div className="director-approval" style={{display:"flex",flexDirection:"column",alignItems:"flex-start",textAlign:"left",width:"100%",margin:"16px 0",gap:3,breakInside:"avoid",pageBreakInside:"avoid"}}><img src="/royal-school-stamp.svg" alt="Royal Junior School official stamp" style={{width:170,maxWidth:"45%",height:"auto",display:"block",marginTop:5}}/><strong style={{fontSize:13,letterSpacing:".5px",lineHeight:1.3}}>SHEILAH AMAHWA</strong><span style={{fontSize:12,fontWeight:600,lineHeight:1.3}}>DIRECTOR</span></div>}
+function DirectorApproval(){return <div className="director-approval" style={{display:"flex",flexDirection:"column",alignItems:"flex-start",textAlign:"left",width:"100%",margin:"16px 0",gap:3,breakInside:"avoid",pageBreakInside:"avoid"}}><strong style={{fontSize:13,letterSpacing:".5px",lineHeight:1.3}}>SHEILAH AMAHWA</strong><span style={{fontSize:12,fontWeight:600,lineHeight:1.3}}>DIRECTOR</span></div>}
 function CbeReportDocument({data,onPrint}:{data:Row;onPrint:()=>void}){
  const level=(v:any)=>{const x=String(v??"").trim(),k=x.toUpperCase(),labels:Record<string,string>={EE:"Exceeding Expectations",ME:"Meeting Expectations",AE:"Approaching Expectations",BE:"Below Expectations"};return labels[k]??(x||"Not recorded");};
  const joined=(a:any[])=>a.filter(Boolean).join(" · ")||"Not recorded";
