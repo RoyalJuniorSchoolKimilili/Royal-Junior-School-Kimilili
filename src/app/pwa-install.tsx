@@ -83,9 +83,14 @@ export default function PwaInstall() {
 
   return (
     <div className="pwa-install-wrap" style={{ display: "grid", justifyItems: "center", gap: 8, padding: "10px 16px", background: "#f7f5ef" }}>
-      <button type="button" className="pwa-install-button" onClick={installApp} aria-expanded={helpOpen} style={{ border: 0, borderRadius: 999, padding: "11px 22px", background: "#c9a34a", color: "#102b4e", fontWeight: 900, cursor: "pointer" }}>
-        {installed ? "App installed ✓" : "Install App"}
-      </button>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10 }}>
+        <button type="button" className="pwa-install-button" onClick={installApp} aria-expanded={helpOpen} style={{ border: 0, borderRadius: 999, padding: "11px 22px", background: "#c9a34a", color: "#102b4e", fontWeight: 900, cursor: "pointer" }}>
+          {installed ? "App installed ✓" : "Install App"}
+        </button>
+        <button type="button" onClick={() => window.location.reload()} aria-label="Refresh website" style={{ border: "1px solid #102b4e", borderRadius: 999, padding: "11px 22px", background: "#ffffff", color: "#102b4e", fontWeight: 800, cursor: "pointer" }}>
+          ↻ Refresh
+        </button>
+      </div>
       {helpOpen && !installed && (
         <p className="pwa-install-help" style={{ maxWidth: 520, margin: 0, textAlign: "center", color: "#263b56", fontSize: 13, lineHeight: 1.5 }}>
           {installHelp}
