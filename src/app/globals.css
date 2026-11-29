@@ -70,6 +70,8 @@ footer { padding: 28px; text-align: center; color: var(--muted); font-size: 13px
 }
 
 
+
+.document-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 4px}.document-actions .auth-button{flex:1 1 190px;min-width:0;margin:0}.document-actions .document-download-button{background:#102b4e;color:#fff}@media(max-width:480px){.document-actions{flex-direction:column}.document-actions .auth-button{width:100%;min-height:48px}}
 /* School management data-entry forms and official print documents */
 .dashboard-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 auto 22px;text-align:center}
 .dashboard-brand img{display:block;width:112px;height:112px;max-width:100%;object-fit:contain;margin:0 auto;border:0;border-radius:0;background:transparent}
