@@ -3,7 +3,7 @@ import { useEffect,useMemo,useState } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 type C={id:string;name:string;level_order:number}; type L={id:string;full_name:string;admission_number:string;class_id:string|null;enrollment_status:string};
-const base="/Royal-Junior-School-Kimilili/portal/";
+const base="/portal/";
 export default function ClassRegisterPage(){
  const router=useRouter();const [classes,setClasses]=useState<C[]>([]);const [learners,setLearners]=useState<L[]>([]);const [selected,setSelected]=useState("all");const [q,setQ]=useState("");const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  useEffect(()=>{let live=true;const db=createSupabaseBrowserClient();(async()=>{const {data:{user}}=await db.auth.getUser();if(!user){router.replace(base);return;}const {data:p}=await db.from("profiles").select("role,approval_status").eq("id",user.id).maybeSingle();if(!p||p.approval_status!=="approved"||!["admin","director","headteacher","teacher"].includes(p.role)){setError("This class register is restricted to approved school staff.");setLoading(false);return;}const [c,l]=await Promise.all([db.from("classes").select("id,name,level_order").eq("active",true).order("level_order"),db.from("learners").select("id,full_name,admission_number,class_id,enrollment_status").order("full_name")]);if(!live)return;if(c.error||l.error)setError(c.error?.message||l.error?.message||"Could not load class register.");else{setClasses(c.data||[]);setLearners(l.data||[]);}setLoading(false);})();return()=>{live=false}},[router]);
