@@ -84,6 +84,7 @@ export default function ProtectedDashboardPage(){
  const [receipt,setReceipt]=useState<Row|null>(null),[editApplication,setEditApplication]=useState<Row|null>(null),[feeLearnerBalances,setFeeLearnerBalances]=useState<Record<string,number|null>>({});
  const [reportData,setReportData]=useState<Row|null>(null),[reportBusy,setReportBusy]=useState(false);
  const [galleryFile,setGalleryFile]=useState<File|null>(null);
+ const [postFile,setPostFile]=useState<File|null>(null);
  const modules=useMemo(()=>profile?roleModules[profile.role]:[],[profile]);
  const set=(key:string,value:string)=>setF(old=>({...old,[key]:value}));
  const loadLookups=useCallback(async()=>{
@@ -244,6 +245,44 @@ export default function ProtectedDashboardPage(){
   setBusy(false);setSuccess("Photograph uploaded and saved.");setGalleryFile(null);
   setF({date:today(),study_mode:"day",status:"present",method:"mpesa",audience:"all",role:"teacher",approval_status:"approved",year:String(new Date().getFullYear()),term_number:"1",grade_level:"Grade 1"});
   await loadRows("website");await loadLookups();
+ };
+ const savePost=async(e:FormEvent<HTMLFormElement>)=>{
+  e.preventDefault();
+  if(!profile){setError("Your administrator session could not be verified. Please sign in again.");return;}
+  setBusy(true);setError("");setSuccess("");
+  let coverImage=(f.post_image??"").trim();let uploadedPath:string|null=null;
+  if(postFile){
+   if(profile.role!=="admin"){setBusy(false);setError("Only an administrator can upload a public school news photo. You may submit a secure HTTPS image URL instead.");return;}
+   const allowed=["image/jpeg","image/png","image/webp","image/gif"];
+   if(!allowed.includes(postFile.type)){setBusy(false);setError("Choose a JPG, PNG, WebP or GIF image.");return;}
+   if(postFile.size>8*1024*1024){setBusy(false);setError("The image must be 8 MB or smaller.");return;}
+   const ext=postFile.type==="image/jpeg"?"jpg":postFile.type.split("/")[1];
+   uploadedPath=profile.id+"/news-"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+   const upload=await supabase.storage.from("school-gallery").upload(uploadedPath,postFile,{cacheControl:"3600",contentType:postFile.type,upsert:false});
+   if(upload.error){setBusy(false);setError("Photo upload failed: "+upload.error.message);return;}
+   coverImage=supabase.storage.from("school-gallery").getPublicUrl(uploadedPath).data.publicUrl;
+  }
+  if(coverImage&&!/^https:\/\//i.test(coverImage)){if(uploadedPath)await supabase.storage.from("school-gallery").remove([uploadedPath]);setBusy(false);setError("The cover image URL must start with HTTPS.");return;}
+  const status=profile.role==="admin"?(f.post_status||"draft"):"pending_review";
+  const result=await supabase.from("school_posts").insert({
+   title:f.post_title,
+   slug:(f.post_title||"school-news").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Date.now().toString().slice(-6),
+   excerpt:f.post_excerpt||"",
+   content:f.post_content,
+   cover_image_url:coverImage||null,
+   status,
+   published_at:status==="published"?new Date().toISOString():null,
+   reviewed_by:status==="published"?profile.id:null,
+   created_by:profile.id
+  });
+  if(result.error){
+   if(uploadedPath)await supabase.storage.from("school-gallery").remove([uploadedPath]);
+   setBusy(false);setError(result.error.message);return;
+  }
+  setBusy(false);setSuccess(profile.role==="admin"&&status==="published"?"School story and cover photo published to the website.":"School story saved for administrator review.");
+  setPostFile(null);
+  setF(old=>({...old,post_title:"",post_excerpt:"",post_content:"",post_image:"",post_status:"draft"}));
+  await loadRows("news");
  };
  const changeApproval=async(id:string,role:string,approval_status:string)=>{
   setError("");setSuccess("");const r=await supabase.from("profiles").update({role,approval_status}).eq("id",id);
@@ -443,14 +482,17 @@ export default function ProtectedDashboardPage(){
     <Field label="Visibility"><SelectInput value={f.gallery_status??"draft"} onChange={(e:any)=>set("gallery_status",e.target.value)}><option value="draft">Save as draft</option><option value="published">Publish to website</option></SelectInput></Field>
     <button className="auth-button" disabled={busy}>{busy?"Uploading and saving…":"Upload / save photograph"}</button>
    </form>
+   <p className="module-empty">Photo uploads are stored in the school gallery bucket. Published photographs appear on the public Gallery page; published news cover photos appear on the School News page.</p>
    <h4>Existing events and photographs</h4>
-   {loading?<p>Loading website content…</p>:rows.length===0?<p className="module-empty">No events yet. Add the first one above.</p>:<div className="approval-list">{rows.map(item=><article className="approval-row" key={item.id}><div><strong>{item.title}</strong><small>{item.status} · {item.starts_at?new Date(item.starts_at).toLocaleString("en-KE"):item.category||"Photo"}</small><p>{item.description}</p></div><button type="button" onClick={async()=>{const table=item.starts_at?"school_events":"school_gallery";const r=await supabase.from(table as any).update({status:item.status==="published"?"draft":"published",updated_at:new Date().toISOString()}).eq("id",item.id);if(r.error)setError(r.error.message);else{setSuccess("Website item visibility updated.");await loadRows("website")}}}>{item.status==="published"?"Unpublish":"Publish"}</button><button type="button" onClick={async()=>{const table=item.starts_at?"school_events":"school_gallery";if(!window.confirm("Delete this website item?"))return;const r=await supabase.from(table as any).delete().eq("id",item.id);if(r.error)setError(r.error.message);else{setSuccess("Website item deleted.");await loadRows("website")}}}>Delete</button></article>)}</div>}
+   {loading?<p>Loading website content…</p>:rows.length===0?<p className="module-empty">No events yet. Add the first one above.</p>:<div className="approval-list">{rows.map(item=><article className="approval-row" key={item.id}><div>{!item.starts_at&&item.image_url&&<img src={item.image_url} alt={item.title} loading="lazy" style={{display:"block",width:"min(100%,220px)",maxHeight:130,objectFit:"cover",borderRadius:8,marginBottom:8}}/>}<strong>{item.title}</strong><small>{item.status} · {item.starts_at?new Date(item.starts_at).toLocaleString("en-KE"):item.category||"Photo"}</small><p>{item.description}</p></div><button type="button" onClick={async()=>{const table=item.starts_at?"school_events":"school_gallery";const r=await supabase.from(table as any).update({status:item.status==="published"?"draft":"published",updated_at:new Date().toISOString()}).eq("id",item.id);if(r.error)setError(r.error.message);else{setSuccess("Website item visibility updated.");await loadRows("website")}}}>{item.status==="published"?"Unpublish":"Publish"}</button><button type="button" onClick={async()=>{const table=item.starts_at?"school_events":"school_gallery";if(!window.confirm("Delete this website item?"))return;const r=await supabase.from(table as any).delete().eq("id",item.id);if(r.error)setError(r.error.message);else{setSuccess("Website item deleted.");await loadRows("website")}}}>Delete</button></article>)}</div>}
   </section>}
   {active==="news"&&<section className="module-panel">{heading}
    <p className="module-empty">Teachers submit stories for administrator review. Only approved and published posts appear on the public school website.</p>
-   <form className="portal-form" onSubmit={e=>submit(e,"school_posts",{title:f.post_title,slug:(f.post_title||"school-news").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Date.now().toString().slice(-6),excerpt:f.post_excerpt||"",content:f.post_content,cover_image_url:f.post_image||null,status:profile.role==="admin"?(f.post_status||"draft"):"pending_review",published_at:profile.role==="admin"&&f.post_status==="published"?new Date().toISOString():null,reviewed_by:profile.role==="admin"&&f.post_status==="published"?profile.id:null,created_by:profile.id})}>
+   <form className="portal-form" onSubmit={savePost}>
     <h4>+ Write a school story / blog post</h4>{field("post_title","Article title")}{longField("post_excerpt","Short summary for parents")}
-    {longField("post_content","Full article content",true)}{field("post_image","Cover image URL (optional)","url",false)}
+    {longField("post_content","Full article content",true)}
+    {profile.role==="admin"&&<Field label="Upload cover photo from phone (JPG, PNG, WebP or GIF · maximum 8 MB)"><input className="portal-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e=>setPostFile(e.target.files?.[0]??null)}/>{postFile&&<small>Selected: {postFile.name} · {(postFile.size/1024/1024).toFixed(2)} MB</small>}</Field>}
+    {field("post_image","Or cover image URL (HTTPS)","url",false)}
     {profile.role==="admin"&&<Field label="Publication status"><SelectInput value={f.post_status??"draft"} onChange={(e:any)=>set("post_status",e.target.value)}><option value="draft">Save as draft</option><option value="published">Publish immediately</option></SelectInput></Field>}
     <button className="auth-button" disabled={busy}>{profile.role==="admin"?"Save blog post":"Submit for administrator approval"}</button>
    </form>
