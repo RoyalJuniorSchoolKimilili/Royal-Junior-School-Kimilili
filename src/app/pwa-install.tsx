@@ -55,12 +55,12 @@ export default function PwaInstall() {
   }
 
   return (
-    <div className="pwa-install-wrap">
-      <button type="button" className="pwa-install-button" onClick={installApp} aria-expanded={helpOpen}>
+    <div className="pwa-install-wrap" style={{ display: "grid", justifyItems: "center", gap: 8, padding: "10px 16px", background: "#f7f5ef" }}>
+      <button type="button" className="pwa-install-button" onClick={installApp} aria-expanded={helpOpen} style={{ border: 0, borderRadius: 999, padding: "11px 22px", background: "#c9a34a", color: "#102b4e", fontWeight: 900, cursor: "pointer" }}>
         {installed ? "App installed ✓" : installPrompt ? "Install App" : "Install App"}
       </button>
       {helpOpen && !installed && (
-        <p className="pwa-install-help">
+        <p className="pwa-install-help" style={{ maxWidth: 520, margin: 0, textAlign: "center", color: "#263b56", fontSize: 13, lineHeight: 1.5 }}>
           To install, open your browser menu (⋮) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.
         </p>
       )}
