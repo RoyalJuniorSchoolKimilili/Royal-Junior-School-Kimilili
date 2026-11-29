@@ -1,8 +1,8 @@
 const schoolSite = process.env.NODE_ENV === "production"
-  ? "/Royal-Junior-School-Kimilili/legacy-school.html"
+  ? "/legacy-school.html"
   : "/legacy-school.html";
 
-const portalUrl = "/Royal-Junior-School-Kimilili/portal/";
+const portalUrl = "/portal/";
 
 const loginCards = [
   { title: "Admin Login", description: "School management and full administration access", icon: "🛡️" },
@@ -15,9 +15,9 @@ export default function HomePage() {
   return (
     <main style={{ width: "100%", minHeight: "100vh", margin: 0, background: "#f7f5ef" }}>
       <nav aria-label="School quick links" style={{ minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 22, padding: "10px 18px", background: "#102b4e", borderBottom: "3px solid #c9a34a" }}>
-        <a href="/Royal-Junior-School-Kimilili/news/" style={{ color: "white", fontWeight: 700 }}>News & Blog</a>
-        <a href="/Royal-Junior-School-Kimilili/gallery/" style={{ color: "white", fontWeight: 700 }}>Gallery</a>
-        <a href="/Royal-Junior-School-Kimilili/events/" style={{ color: "white", fontWeight: 700 }}>Events</a>
+        <a href="/news/" style={{ color: "white", fontWeight: 700 }}>News & Blog</a>
+        <a href="/gallery/" style={{ color: "white", fontWeight: 700 }}>Gallery</a>
+        <a href="/events/" style={{ color: "white", fontWeight: 700 }}>Events</a>
         <a href={portalUrl} style={{ color: "#ffd36a", fontWeight: 900, textDecoration: "underline", textUnderlineOffset: 5 }}>PORTAL LOGIN</a>
       </nav>
 
