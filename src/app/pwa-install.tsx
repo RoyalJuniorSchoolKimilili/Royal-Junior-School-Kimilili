@@ -11,10 +11,12 @@ export default function PwaInstall() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [installed, setInstalled] = useState(false);
+  const [isAndroid, setIsAndroid] = useState(false);
   const [installHelp, setInstallHelp] = useState("Open your browser menu and choose Install app or Add to Home screen.");
 
   useEffect(() => {
     const ua = navigator.userAgent;
+    setIsAndroid(/Android/i.test(ua));
     const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const isBrave = /Brave/i.test(ua);
     const isFirefox = /Firefox\//i.test(ua);
@@ -87,10 +89,20 @@ export default function PwaInstall() {
         <button type="button" className="pwa-install-button" onClick={installApp} aria-expanded={helpOpen} style={{ border: 0, borderRadius: 999, padding: "11px 22px", background: "#c9a34a", color: "#102b4e", fontWeight: 900, cursor: "pointer" }}>
           {installed ? "App installed ✓" : "Install App"}
         </button>
+        {isAndroid && (
+          <a href="https://github.com/RoyalJuniorSchoolKimilili/Royal-Junior-School-Kimilili/releases/download/royal-junior-android-1/app-debug.apk" download style={{ display: "inline-block", border: "1px solid #102b4e", borderRadius: 999, padding: "11px 22px", background: "#102b4e", color: "#ffffff", fontWeight: 900, textDecoration: "none" }}>
+            Download Android App
+          </a>
+        )}
         <button type="button" onClick={() => window.location.reload()} aria-label="Refresh website" style={{ border: "1px solid #102b4e", borderRadius: 999, padding: "11px 22px", background: "#ffffff", color: "#102b4e", fontWeight: 800, cursor: "pointer" }}>
           ↻ Refresh
         </button>
       </div>
+      {isAndroid && (
+        <p style={{ maxWidth: 520, margin: 0, textAlign: "center", color: "#263b56", fontSize: 12, lineHeight: 1.45 }}>
+          Download the Android APK, open the downloaded file, then confirm Install when Android asks.
+        </p>
+      )}
       {helpOpen && !installed && (
         <p className="pwa-install-help" style={{ maxWidth: 520, margin: 0, textAlign: "center", color: "#263b56", fontSize: 13, lineHeight: 1.5 }}>
           {installHelp}
