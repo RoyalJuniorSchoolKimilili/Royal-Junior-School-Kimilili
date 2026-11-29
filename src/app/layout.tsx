@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   applicationName: "Royal Junior School Kimilili",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Royal Junior" },
-  icons: { icon: "/icons/school-app.svg", apple: "/icons/school-app.svg" },
+  icons: { icon: [{ url: "/icons/school-app-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/school-app-512.png", sizes: "512x512", type: "image/png" }], apple: "/icons/school-app-192.png" },
   title: "The Royal Junior School Kimilili | Official Website",
   description:
     "Welcome to The Royal Junior School Kimilili. Discover our CBC curriculum, holistic education, admissions, school programmes, news and events in Kimilili, Kenya.",
