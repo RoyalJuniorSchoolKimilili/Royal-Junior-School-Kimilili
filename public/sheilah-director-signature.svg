@@ -5,7 +5,7 @@
 <path stroke-width="5.5" d="M151 193 C166 159 178 125 202 96 C216 80 228 89 215 113 L176 177 C191 158 216 145 227 158 C239 172 211 195 197 196 C182 197 187 179 199 168 C214 153 238 156 235 177 C233 195 253 197 269 177 C281 162 291 145 298 130 C285 157 275 178 280 190 C286 205 307 186 322 164 C334 145 345 137 350 149 C357 166 330 193 326 185 C320 171 344 152 359 157 C377 163 361 189 376 193 C393 197 409 173 422 155 C436 136 451 107 470 83 C485 63 495 56 503 66 C513 78 483 145 465 184 C450 215 432 222 416 210 C405 201 412 185 423 177 C444 160 468 151 495 150 C526 148 550 149 573 153"/>
 <path stroke-width="5.5" d="M514 193 C531 161 548 132 566 110 C579 94 591 97 582 119 L548 179 C567 159 592 144 604 157 C616 171 587 194 573 193 C559 192 570 171 584 163 C600 154 618 160 616 178 C614 195 636 195 650 177 C663 160 677 142 684 129 C674 151 662 178 669 190 C678 205 700 184 715 164 C728 147 740 143 747 154 C756 169 729 192 719 185 C706 174 731 154 747 158 C763 163 753 185 768 191 C791 199 821 174 846 160"/>
 </g>
-<text x="860" y="242" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" letter-spacing="3" fill="#102b68">DIRECTOR</text>
-<text x="860" y="248" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="0" fill="#102b68"> </text>
-<text x="860" y="257" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="0" fill="#102b68"> </text>
+<text x="860" y="220" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" letter-spacing="3" fill="#102b68">DIRECTOR</text>
+<text x="860" y="246" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" letter-spacing="1" fill="#102b68">ROYAL JUNIOR SCHOOL – KIMILILI</text>
+
 </svg>
