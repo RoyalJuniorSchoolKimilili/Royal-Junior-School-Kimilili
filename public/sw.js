@@ -1,5 +1,5 @@
-const CACHE_NAME = "royal-junior-school-v1";
-const APP_SHELL = ["/", "/offline.html", "/manifest.json", "/icons/school-app.svg"];
+const CACHE_NAME = "royal-junior-school-v2";
+const APP_SHELL = ["/", "/offline.html", "/manifest.json", "/icons/school-app.svg", "/icons/school-app-192.png", "/icons/school-app-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
