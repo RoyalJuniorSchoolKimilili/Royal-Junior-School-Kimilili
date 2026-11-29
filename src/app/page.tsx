@@ -63,7 +63,21 @@ export default function HomePage() {
       <iframe
         title="The Royal Junior School Kimilili website"
         src={schoolSite}
-        style={{ display: "block", width: "100%", height: "calc(100vh - 190px)", minHeight: 650, border: 0 }}
+        style={{ display: "block", width: "100%", height: 1200, minHeight: 1200, border: 0 }}
+        onLoad={(event) => {
+          const frame = event.currentTarget;
+          const resizeFrame = () => {
+            const doc = frame.contentDocument;
+            if (doc) frame.style.height = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0) + "px";
+          };
+          resizeFrame();
+          const doc = frame.contentDocument;
+          if (doc?.documentElement && typeof ResizeObserver !== "undefined") {
+            const observer = new ResizeObserver(resizeFrame);
+            observer.observe(doc.documentElement);
+            if (doc.body) observer.observe(doc.body);
+          }
+        }}
         allow="clipboard-read; clipboard-write"
       />
     </main>
