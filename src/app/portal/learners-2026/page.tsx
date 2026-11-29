@@ -27,14 +27,14 @@ export default function LearnerDirectory2026Page() {
     async function load() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) {
-        router.replace("/Royal-Junior-School-Kimilili/portal/");
+        router.replace("/portal/");
         return;
       }
       const { data: profile } = await supabase.from("profiles")
         .select("role, approval_status").eq("id", auth.user.id).maybeSingle();
       if (!profile || profile.approval_status !== "approved" ||
           (!["admin", "teacher", "director", "headteacher"].includes(profile.role))) {
-        router.replace("/Royal-Junior-School-Kimilili/portal/dashboard/");
+        router.replace("/portal/dashboard/");
         return;
       }
       const { data, error: fetchError } = await (supabase.from("learner_directory_2026" as any) as any)
@@ -82,10 +82,10 @@ export default function LearnerDirectory2026Page() {
   return (
     <main className="auth-page directory-page">
       <section className="auth-card directory-card">
-        <a className="auth-back" href="/Royal-Junior-School-Kimilili/portal/dashboard/">← Back to school dashboard</a>
+        <a className="auth-back" href="/portal/dashboard/">← Back to school dashboard</a>
         <p className="eyebrow">ROYAL JUNIOR SCHOOL · KIMILILI</p>
         <h1>2026 Learner Directory</h1>
-        <div className="directory-tools"><a className="directory-learner-link" href="/Royal-Junior-School-Kimilili/portal/classes/">View class-wise register ↗</a><a className="directory-learner-link" href="/Royal-Junior-School-Kimilili/portal/receipts/">School receipts ↗</a><a className="directory-learner-link" href="/Royal-Junior-School-Kimilili/portal/admission-letter/">Admission letter studio ↗</a><a className="directory-learner-link" href="/Royal-Junior-School-Kimilili/portal/parent-linking/">Admin: link parent accounts ↗</a></div><p className="directory-note">Confidential school records. Accessible only to approved administrators, school leaders and teachers.</p>
+        <div className="directory-tools"><a className="directory-learner-link" href="/portal/classes/">View class-wise register ↗</a><a className="directory-learner-link" href="/portal/receipts/">School receipts ↗</a><a className="directory-learner-link" href="/portal/admission-letter/">Admission letter studio ↗</a><a className="directory-learner-link" href="/portal/parent-linking/">Admin: link parent accounts ↗</a></div><p className="directory-note">Confidential school records. Accessible only to approved administrators, school leaders and teachers.</p>
         <div className="directory-tools">
           <input aria-label="Search learners" placeholder="Search grade, learner, parent or phone…" value={query} onChange={e => setQuery(e.target.value)} />
           <select aria-label="Filter by grade" value={grade} onChange={e => setGrade(e.target.value)}>
@@ -104,7 +104,7 @@ export default function LearnerDirectory2026Page() {
                   <table className="school-data-table">
                     <thead><tr><th>Name</th><th>Parent Name</th><th>Phone</th></tr></thead>
                     <tbody>{classmates.map(row => <tr key={row.id}>
-                      <td><a className="directory-learner-link" href={"/Royal-Junior-School-Kimilili/portal/learner/?"+(row.learner_id?"id="+encodeURIComponent(row.learner_id):"directoryId="+encodeURIComponent(row.id))}>{row.learner_name} ↗</a></td><td>{row.parent_name ?? ""}</td><td>{row.parent_phone ?? ""}</td>
+                      <td><a className="directory-learner-link" href={"/portal/learner/?"+(row.learner_id?"id="+encodeURIComponent(row.learner_id):"directoryId="+encodeURIComponent(row.id))}>{row.learner_name} ↗</a></td><td>{row.parent_name ?? ""}</td><td>{row.parent_phone ?? ""}</td>
                     </tr>)}</tbody>
                   </table>
                 </div>
