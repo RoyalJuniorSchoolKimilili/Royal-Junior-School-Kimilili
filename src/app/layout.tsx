@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import PwaInstall from "./pwa-install";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://royaljuniorschoolkimilili.co.ke"),
+  manifest: "/manifest.json",
+  applicationName: "Royal Junior School Kimilili",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Royal Junior" },
+  icons: { icon: "/icons/school-app.svg", apple: "/icons/school-app.svg" },
   title: "The Royal Junior School Kimilili | Official Website",
   description:
     "Welcome to The Royal Junior School Kimilili. Discover our CBC curriculum, holistic education, admissions, school programmes, news and events in Kimilili, Kenya.",
@@ -55,6 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <img src={schoolLogo} alt="Royal Junior School Kimilili crest" />
           <div><strong>ROYAL JUNIOR SCHOOL</strong><span>KIMILILI</span></div>
         </header>
+        <PwaInstall />
         {children}
       </body>
     </html>
