@@ -16,12 +16,15 @@ export default function PwaInstall() {
   useEffect(() => {
     const ua = navigator.userAgent;
     const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isBrave = /Brave/i.test(ua);
     const isFirefox = /Firefox\//i.test(ua);
     const isSamsung = /SamsungBrowser/i.test(ua);
     const isEdge = /Edg\//i.test(ua);
     const isChrome = /Chrome\//i.test(ua) && !isEdge;
     if (isIOS) {
       setInstallHelp("On iPhone or iPad: open this page in Safari, tap the Share button, scroll down, then tap Add to Home Screen and choose Add. Installation from other iPhone browsers may not be available.");
+    } else if (isBrave) {
+      setInstallHelp("In Brave on Android, tap the three-dot menu (⋮) and choose Add to Home screen. If Brave offers Install app, choose that. Brave may create a home-screen shortcut instead of a standalone app; websites cannot open Brave's install menu automatically.");
     } else if (isFirefox) {
       setInstallHelp("In Firefox, tap the three-dot menu and choose Install (or Add to Home screen), then confirm.");
     } else if (isSamsung) {
