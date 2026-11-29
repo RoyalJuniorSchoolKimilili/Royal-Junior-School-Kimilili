@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Royal Junior School Kimilili",
+  "short_name": "Royal Junior",
+  "description": "Official website and school portal for Royal Junior School Kimilili.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f5ef",
+  "theme_color": "#102b4e",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "/icons/school-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
