@@ -110,6 +110,7 @@ export default function PortalPage() {
             {profile && <p className="auth-status">Role: <strong>{profile.role}</strong> · Account: <strong>{profile.approval_status}</strong></p>}
             <p className="auth-message" role="status">{message}</p>
             {profile?.approval_status === "approved" && <button className="auth-button" onClick={() => router.push("/portal/dashboard/")}>Open dashboard</button>}
+            {profile?.approval_status === "approved" && profile.role === "admin" && <button className="auth-button" onClick={() => router.push("/portal/bulk-sms/")}>Open Bulk SMS Centre</button>}
             <button className="auth-button" onClick={signOut}>Sign out</button>
           </>
         ) : (
