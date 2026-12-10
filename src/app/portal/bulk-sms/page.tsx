@@ -27,7 +27,7 @@ export default function BulkSmsPage() {
 
   const classMap = useMemo(()=>Object.fromEntries(classes.map(c=>[c.id,c.name])),[classes]);
   const filtered = useMemo(()=>learners.filter(l=>grade==="all"||l.class_id===grade),[learners,grade]);
-  const recipients = useMemo(()=>filtered.filter(l=>selected.includes(l.id)&&l.guardian_phone).map(l=>l.guardian_phone as string),[filtered,selected]);
+  const recipients = useMemo(()=>Array.from(new Set(filtered.filter(l=>selected.includes(l.id)&&l.guardian_phone).map(l=>l.guardian_phone as string))),[filtered,selected]);
   const parts = useMemo(()=>message.length<=160?1:Math.ceil(message.length/153),[message]);
 
   const load = useCallback(async()=>{
