@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -118,7 +119,7 @@ export default function BulkSmsPage() {
       <h2 style={h2Style}>2. Compose message</h2>
       <textarea value={message} onChange={e=>setMessage(e.target.value)} rows={5} maxLength={2000} placeholder="Dear Parent/Guardian, ..." style={{...inputStyle,resize:"vertical"}}/>
       <p style={mutedStyle}>{message.length} characters · approximately {parts} SMS part(s) per recipient · {recipients.length*parts} total message credits in live mode (estimate).</p>
-      <button disabled={busy||!message.trim()||!recipients.length} onClick={send} style={{...buttonStyle,background:"#173b70",color:"white",opacity:busy||!message.trim()||!recipients.length?.5:1}}>{busy?"Processing…":"Send sandbox test"}</button>
+      <button disabled={busy||!message.trim()||!recipients.length} onClick={send} style={{...buttonStyle,background:"#173b70",color:"white",opacity:(busy||!message.trim()||!recipients.length)?0.5:1}}>{busy?"Processing…":"Send sandbox test"}</button>
       <p style={{...mutedStyle,marginTop:10}}>Live sending stays disabled until the approved sender ID and live API key are configured in Supabase.</p>
     </section>
     {notice?<p role="status" style={{padding:12,borderRadius:8,background:"#ecfdf5",color:"#166534"}}>{notice}</p>:null}
@@ -133,9 +134,9 @@ export default function BulkSmsPage() {
   </main>;
 }
 
-const panelStyle:React.CSSProperties={background:"white",border:"1px solid #e2e8f0",borderRadius:14,padding:18,marginTop:18,boxShadow:"0 1px 3px rgba(15,23,42,.04)"};
-const h2Style:React.CSSProperties={fontSize:18,margin:"0 0 10px"};
-const mutedStyle:React.CSSProperties={fontSize:13,color:"#64748b"};
-const labelStyle:React.CSSProperties={display:"block",fontSize:14,fontWeight:600};
-const inputStyle:React.CSSProperties={display:"block",width:"100%",padding:11,border:"1px solid #cbd5e1",borderRadius:8,marginTop:7,font:"inherit",background:"white"};
-const buttonStyle:React.CSSProperties={padding:"10px 14px",border:"1px solid #cbd5e1",borderRadius:8,background:"white",fontWeight:600,cursor:"pointer"};
+const panelStyle:CSSProperties={background:"white",border:"1px solid #e2e8f0",borderRadius:14,padding:18,marginTop:18,boxShadow:"0 1px 3px rgba(15,23,42,.04)"};
+const h2Style:CSSProperties={fontSize:18,margin:"0 0 10px"};
+const mutedStyle:CSSProperties={fontSize:13,color:"#64748b"};
+const labelStyle:CSSProperties={display:"block",fontSize:14,fontWeight:600};
+const inputStyle:CSSProperties={display:"block",width:"100%",padding:11,border:"1px solid #cbd5e1",borderRadius:8,marginTop:7,font:"inherit",background:"white"};
+const buttonStyle:CSSProperties={padding:"10px 14px",border:"1px solid #cbd5e1",borderRadius:8,background:"white",fontWeight:600,cursor:"pointer"};
