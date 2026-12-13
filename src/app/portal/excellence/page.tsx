@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Row = Record<string, any>;
-type Tab = "competency" | "support" | "talent" | "lesson" | "year" | "library" | "inventory" | "transport";
+type Tab = "competency" | "support" | "talent" | "lesson" | "year" | "library" | "inventory" | "transport" | "curriculum" | "timetable";
 const tabs: {id:Tab;label:string;table:string;desc:string}[] = [
  {id:"competency",label:"Learner 360°",table:"learner_competency_records",desc:"Record observable competency progress with evidence and next steps."},
  {id:"support",label:"SNE & learner support",table:"learner_support_plans",desc:"Confidential support plans, accommodations and review dates."},
@@ -14,13 +14,15 @@ const tabs: {id:Tab;label:string;table:string;desc:string}[] = [
  {id:"year",label:"School Year Reports",table:"school_year_reports",desc:"Prepare and track end-of-year learner report narratives."},
  {id:"library",label:"Library",table:"school_library_items",desc:"Maintain the school library catalogue."},
  {id:"inventory",label:"Inventory",table:"school_inventory_items",desc:"Track school assets and consumable stock."},
- {id:"transport",label:"Transport",table:"school_transport_routes",desc:"Maintain school transport routes and vehicle contacts."}
+ {id:"transport",label:"Transport",table:"school_transport_routes",desc:"Maintain school transport routes and vehicle contacts."},
+ {id:"curriculum",label:"CBE curriculum library",table:"cbe_curriculum_units",desc:"Organise curriculum designs by grade, learning area, strand and specific learning outcomes."},
+ {id:"timetable",label:"School timetable",table:"school_timetable_entries",desc:"Build the weekly class timetable with learning areas, teachers, periods and rooms."}
 ];
 
 export default function ExcellenceCentrePage(){
  const router=useRouter(); const supabase=createSupabaseBrowserClient();
  const [profile,setProfile]=useState<Row|null>(null),[tab,setTab]=useState<Tab>("competency");
- const [learners,setLearners]=useState<Row[]>([]),[classes,setClasses]=useState<Row[]>([]),[subjects,setSubjects]=useState<Row[]>([]),[terms,setTerms]=useState<Row[]>([]);
+ const [learners,setLearners]=useState<Row[]>([]),[classes,setClasses]=useState<Row[]>([]),[subjects,setSubjects]=useState<Row[]>([]),[terms,setTerms]=useState<Row[]>([]),[teachers,setTeachers]=useState<Row[]>([]);
  const [rows,setRows]=useState<Row[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
  const [f,setF]=useState<Row>({achievement_level:"Emerging",observed_on:new Date().toISOString().slice(0,10),status:"active",academic_year:new Date().getFullYear(),day_of_week:"1",copies_total:1,copies_available:1,quantity:0,active:true});
  const set=(k:string,v:any)=>setF((old:Row)=>({...old,[k]:v}));
@@ -31,13 +33,14 @@ export default function ExcellenceCentrePage(){
   const {data:p,error:pe}=await supabase.from("profiles").select("id,full_name,role,approval_status").eq("id",session.user.id).single();
   if(pe||!p||p.approval_status!=="approved"){router.replace("/portal/");return;}
   setProfile(p);
-  const [lr,cl,su,te]=await Promise.all([
+  const [lr,cl,su,te,staff]=await Promise.all([
    supabase.from("learners").select("id,full_name,admission_number,class_id").order("full_name"),
    supabase.from("classes").select("id,name,level_order").order("level_order"),
    supabase.from("subjects").select("id,name").eq("active",true).order("name"),
-   supabase.from("academic_terms").select("id,name,academic_year").order("academic_year",{ascending:false})
+   supabase.from("academic_terms").select("id,name,academic_year").order("academic_year",{ascending:false}),
+   supabase.from("profiles").select("id,full_name").eq("role","teacher").eq("approval_status","approved").order("full_name")
   ]);
-  setLearners(lr.data??[]);setClasses(cl.data??[]);setSubjects(su.data??[]);setTerms(te.data??[]);
+  setLearners(lr.data??[]);setClasses(cl.data??[]);setSubjects(su.data??[]);setTerms(te.data??[]);setTeachers(staff.data??[]);
  }
  async function loadRows(next:Tab=tab){
   const spec=tabs.find(x=>x.id===next)!;
@@ -60,6 +63,8 @@ export default function ExcellenceCentrePage(){
   if(tab==="library")payload={title:f.title,author:f.author||null,isbn:f.isbn||null,category:f.category||null,copies_total:Number(f.copies_total),copies_available:Number(f.copies_available)};
   if(tab==="inventory")payload={item_name:f.item_name,category:f.category||null,quantity:Number(f.quantity),unit:f.unit||"pcs",reorder_level:Number(f.reorder_level||0),location:f.location||null,notes:f.notes||null,updated_by:profile.id};
   if(tab==="transport")payload={route_name:f.route_name,vehicle_registration:f.vehicle_registration||null,driver_name:f.driver_name||null,driver_phone:f.driver_phone||null,pickup_points:f.pickup_points||null,active:true};
+  if(tab==="curriculum")payload={grade_level:f.grade_level,learning_area:f.learning_area,strand:f.strand||null,sub_strand:f.sub_strand||null,specific_learning_outcomes:f.specific_learning_outcomes,source_url:f.source_url||null,created_by:profile.id};
+  if(tab==="timetable")payload={class_id:f.class_id,subject_id:f.subject_id,teacher_id:f.teacher_id,day_of_week:Number(f.day_of_week),starts_at:f.starts_at,ends_at:f.ends_at,room:f.room||null};
   const {error:e2}=await (supabase as any).from(tabs.find(x=>x.id===tab)!.table).insert(payload);
   setBusy(false);
   if(e2){setError(e2.message);return;}
@@ -87,7 +92,10 @@ export default function ExcellenceCentrePage(){
    {tab==="library"&&<>{input("title","Book / resource title","text",true)}{input("author","Author")}{input("isbn","ISBN")}{input("category","Category / learning area")}{input("copies_total","Total copies","number",true)}{input("copies_available","Available copies","number",true)}</>}
    {tab==="inventory"&&<>{input("item_name","Item name","text",true)}{input("category","Category")}{input("quantity","Quantity","number",true)}{input("unit","Unit (pcs, boxes, litres)")}{input("reorder_level","Reorder alert level","number")}{input("location","Storage / location")}{area("notes","Notes")}</>}
    {tab==="transport"&&<>{input("route_name","Route name","text",true)}{input("vehicle_registration","Vehicle registration")}{input("driver_name","Driver name")}{input("driver_phone","Driver phone","tel")}{area("pickup_points","Pickup points / route description")}</>}
-   <button className="auth-button" disabled={busy}>{busy?"Saving…":"Save "+spec.label+" record"}</button>
+   {tab==="curriculum"&&<><label>Grade<select required value={f.grade_level??""} onChange={e=>set("grade_level",e.target.value)}><option value="">Choose grade</option>{classes.map(x=><option key={x.id} value={x.name}>{x.name}</option>)}</select></label><label>Learning area<select required value={f.learning_area??""} onChange={e=>set("learning_area",e.target.value)}><option value="">Choose learning area</option>{subjects.map(x=><option key={x.id} value={x.name}>{x.name}</option>)}</select></label>{input("strand","Strand")}{input("sub_strand","Sub-strand")}{area("specific_learning_outcomes","Specific learning outcomes",true)}{input("source_url","KICD curriculum design link (optional)","url")}</>}
+   {tab==="timetable"&&<><label>Class / grade<select required value={f.class_id??""} onChange={e=>set("class_id",e.target.value)}><option value="">Choose class</option>{classes.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label><label>Learning area<select required value={f.subject_id??""} onChange={e=>set("subject_id",e.target.value)}><option value="">Choose learning area</option>{subjects.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label><label>Teacher<select required value={f.teacher_id??""} onChange={e=>set("teacher_id",e.target.value)}><option value="">Choose approved teacher</option>{teachers.map(x=><option key={x.id} value={x.id}>{x.full_name}</option>)}</select></label><label>Day<select required value={f.day_of_week??"1"} onChange={e=>set("day_of_week",e.target.value)}>{["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map((x,i)=><option key={x} value={i+1}>{x}</option>)}</select></label>{input("starts_at","Starts at","time",true)}{input("ends_at","Ends at","time",true)}{input("room","Room / venue")}</>}
+   {(!["curriculum","timetable"].includes(tab)||["admin","headteacher"].includes(profile.role))&&<button className="auth-button" disabled={busy}>{busy?"Saving…":"Save "+spec.label+" record"}</button>}
+   {["curriculum","timetable"].includes(tab)&&!["admin","headteacher"].includes(profile.role)&&<p className="module-empty">View access only. An administrator or headteacher manages this section.</p>}
   </form>
   <h4>Recent records</h4>{rows.length===0?<p className="module-empty">No records to display yet.</p>:<div className="table-scroll"><table className="school-data-table"><thead><tr>{Object.keys(rows[0]).filter(k=>!["id","created_by","recorded_by","prepared_by","updated_by"].includes(k)).slice(0,7).map(k=><th key={k}>{k.replaceAll("_"," ")}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={r.id??i}>{Object.keys(rows[0]).filter(k=>!["id","created_by","recorded_by","prepared_by","updated_by"].includes(k)).slice(0,7).map(k=><td key={k}>{String(r[k]??"—")}</td>)}</tr>)}</tbody></table></div>}
   </section>
