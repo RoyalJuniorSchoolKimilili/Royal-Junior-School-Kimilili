@@ -44,13 +44,17 @@ export default function ExcellenceCentrePage(){
  }
  async function loadRows(next:Tab=tab){
   const spec=tabs.find(x=>x.id===next)!;
-  const {data,error:e}=await (supabase as any).from(spec.table).select("*").order("created_at",{ascending:false}).limit(60);
+  const orderColumn=next==="inventory"?"updated_at":"created_at";
+  const {data,error:e}=await (supabase as any).from(spec.table).select("*").order(orderColumn,{ascending:false}).limit(60);
   if(e){setError(e.message);setRows([]);}else{setRows(data??[]);setError("");}
  }
  useEffect(()=>{void load();},[]);
  useEffect(()=>{if(profile&&allowed)void loadRows(tab);},[profile,tab]);
  async function save(e:React.FormEvent){
-  e.preventDefault(); if(!profile)return;setBusy(true);setError("");setMessage("");
+  e.preventDefault(); if(!profile)return;setError("");setMessage("");
+  if(tab==="timetable"&&f.starts_at&&f.ends_at&&f.ends_at<=f.starts_at){setError("The period end time must be later than its start time.");return;}
+  if(tab==="library"&&(Number(f.copies_total)<0||Number(f.copies_available)<0||Number(f.copies_available)>Number(f.copies_total))){setError("Available copies must be between zero and the total number of copies.");return;}
+  setBusy(true);
   const learnerId=f.learner_id||null;
   const base={...f};
   delete base.learner_id;delete base.class_id;delete base.subject_id;delete base.term_id;
