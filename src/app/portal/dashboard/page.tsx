@@ -366,6 +366,7 @@ export default function ProtectedDashboardPage(){
   <p className="auth-status">Welcome, <strong>{profile.full_name||"School user"}</strong> · Role: <strong>{profile.role}</strong></p>
   <p className="auth-message">{message}</p>
   {profile.role==="student"&&<p className="module-empty">Student access is reserved until the school links this account to an individual learner record. No other learner records are shown.</p>}
+  <p><a className="learner-edit-action" href="/portal/excellence/">Open CBE & School Excellence Centre →</a></p>
   <div className="dashboard-heading"><h2>School portal modules</h2><p>Choose a section. Add forms are available to authorised staff.</p>{profile.role==="admin"&&<p><a className="learner-edit-action" href="/portal/dashboard/?section=staff">Open Staff Accounts directly →</a></p>}</div>
   <nav className="module-nav" aria-label="School portal sections">{modules.map(k=><button key={k} type="button" className={active===k?"module-tab active":"module-tab"} onClick={()=>{setActive(k);setSuccess("");setError("")}}>{info[k].title}</button>)}</nav>
   {["admin","teacher","director","headteacher"].includes(profile.role)&&<p className="module-empty"><a href="/portal/learners-2026/">Open the protected 2026 learner directory →</a></p>}
